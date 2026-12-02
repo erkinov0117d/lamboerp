@@ -54,6 +54,28 @@ api.interceptors.response.use(
   },
 )
 
+/** Server maydon nomlari — foydalanuvchiga o'zbekcha ko'rsatish uchun. */
+const FIELD_LABELS = {
+  order: 'Buyurtma',
+  branch: 'Filial',
+  file: 'Fayl',
+  title: 'Nomi',
+  kind: 'Turi',
+  name: 'Nomi',
+  price: 'Narxi',
+  quantity: 'Miqdor',
+  sku: 'SKU',
+  vin: 'VIN',
+  customer_name: 'Mijoz',
+  customer_phone: 'Telefon',
+  assigned_to: "Mas'ul xodim",
+  items: 'Mahsulotlar',
+  username: 'Login',
+  password: 'Parol',
+  salary: 'Maosh',
+  role: 'Lavozim',
+}
+
 /** DRF xatolik javobini o'qiladigan matnga aylantiradi. */
 export function errorMessage(error) {
   const data = error?.response?.data
@@ -63,7 +85,7 @@ export function errorMessage(error) {
   return Object.entries(data)
     .map(([field, msg]) => {
       const text = Array.isArray(msg) ? msg.map((m) => (typeof m === 'object' ? JSON.stringify(m) : m)).join(' ') : msg
-      return field === 'non_field_errors' ? text : `${field}: ${text}`
+      return field === 'non_field_errors' ? text : `${FIELD_LABELS[field] ?? field}: ${text}`
     })
     .join('\n')
 }

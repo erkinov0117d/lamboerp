@@ -220,7 +220,13 @@ class DocumentSerializer(BranchScopedMixin, serializers.ModelSerializer):
 
     branch = serializers.PrimaryKeyRelatedField(queryset=Branch.objects.all(), required=False)
     branch_name = serializers.CharField(source='branch.name', read_only=True)
-    order = serializers.PrimaryKeyRelatedField(queryset=Order.objects.all(), required=False, allow_null=True)
+    order = serializers.PrimaryKeyRelatedField(
+        queryset=Order.objects.all(), required=False, allow_null=True,
+        error_messages={
+            'does_not_exist': 'Bunday raqamli buyurtma topilmadi (#{pk_value}). Ro\'yxatdan mavjud buyurtmani tanlang.',
+            'incorrect_type': "Buyurtma raqami noto'g'ri.",
+        },
+    )
     kind_display = serializers.CharField(source='get_kind_display', read_only=True)
     uploaded_by_name = serializers.SerializerMethodField()
     file = serializers.FileField(write_only=True)

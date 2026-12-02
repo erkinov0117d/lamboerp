@@ -1,30 +1,64 @@
 import { useState } from 'react'
+import { FileCheck2, Sparkles, UploadCloud } from 'lucide-react'
 import api, { errorMessage } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import useFetch from '../lib/useFetch'
 import { date } from '../lib/format'
-import { DOCUMENT_KINDS, downloadDocument, fileSize } from '../lib/documents'
+import { DOCUMENT_KINDS, createInvoice, downloadDocument, fileSize } from '../lib/documents'
 import { Badge, Button, Card, Empty, ErrorBox, Field, inputBase, inputCls, Modal, PageHeader, Spinner } from '../components/ui'
 
-function UploadModal({ isTop, onClose, onSaved }) {
+/** Invoice yarata oladigan rollar (backend: OrderViewSet.write_roles + rahbariyat). */
+const INVOICE_ROLES = ['top_management', 'sales_manager', 'service_master']
+
+function UploadModal({ isTop, role, onClose, onSaved }) {
+  const canInvoice = INVOICE_ROLES.includes(role)
   const { data: branches } = useFetch(isTop ? '/v1/branches/' : null)
-  const [form, setForm] = useState({ title: '', kind: 'contract', order: '', branch: '' })
+  const [form, setForm] = useState({ title: '', kind: canInvoice ? 'invoice' : 'contract', order: '', branch: '' })
   const [file, setFile] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [drag, setDrag] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  const isInvoice = form.kind === 'invoice'
+
+  const MAX = 10 * 1024 * 1024
+  const pick = (f) => {
+    if (!f) return
+    if (f.size > MAX) {
+      setError(`Fayl juda katta (${fileSize(f.size)}). Ko'pi bilan 10 MB.`)
+      return
+    }
+    setError('')
+    setFile(f)
+  }
+
+  // Buyurtma raqamini qo'lda yozish o'rniga — mavjud buyurtmalardan tanlash (rahbar uchun tanlangan filial bo'yicha)
+  const { data: orders } = useFetch('/v1/orders/')
+  const orderOptions = (orders ?? [])
+    .filter((o) => !isTop || !form.branch || String(o.branch) === String(form.branch))
+    .filter((o) => !isInvoice || o.status !== 'cancelled') // bekor qilingan buyurtmaga invoice berilmaydi
+    .sort((a, b) => b.id - a.id)
+
+  const kinds = Object.entries(DOCUMENT_KINDS).filter(([k]) => k !== 'invoice' || canInvoice)
+  const ready = isInvoice ? !!form.order : !!file
 
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
-    const body = new FormData()
-    body.append('file', file)
-    body.append('title', form.title || file.name)
-    body.append('kind', form.kind)
-    if (form.order) body.append('order', form.order)
-    if (isTop) body.append('branch', form.branch)
+    setError('')
     try {
-      await api.post('/v1/documents/', body)
+      if (isInvoice) {
+        // Invoice PDF tizimning o'zida buyurtma ma'lumotlaridan yaratiladi, Hujjatlarga saqlanadi va yuklab beriladi
+        await createInvoice(form.order)
+      } else {
+        const body = new FormData()
+        body.append('file', file)
+        body.append('title', form.title || file.name)
+        body.append('kind', form.kind)
+        if (form.order) body.append('order', form.order)
+        if (isTop) body.append('branch', form.branch)
+        await api.post('/v1/documents/', body)
+      }
       onSaved()
     } catch (err) {
       setError(errorMessage(err))
@@ -34,37 +68,81 @@ function UploadModal({ isTop, onClose, onSaved }) {
   }
 
   return (
-    <Modal open title="Hujjat yuklash" onClose={onClose}>
+    <Modal open title={isInvoice ? 'Invoice yaratish' : 'Hujjat yuklash'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <ErrorBox message={error} />
-        <Field label="Fayl" hint="PDF, rasm, Word, Excel, CSV yoki TXT — 10 MB gacha">
-          <input className={inputCls} type="file" required accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.csv,.txt"
-            onChange={(e) => setFile(e.target.files[0] ?? null)} />
+        <Field label="Turi">
+          <select className={inputCls} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value, order: '' })}>
+            {kinds.map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}
+          </select>
         </Field>
-        <Field label="Nomi">
-          <input className={inputCls} value={form.title} onChange={set('title')} placeholder={file?.name ?? 'Masalan: Oldi-sotdi shartnomasi'} />
-        </Field>
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="Turi">
-            <select className={inputCls} value={form.kind} onChange={set('kind')}>
-              {Object.entries(DOCUMENT_KINDS).map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}
-            </select>
-          </Field>
-          <Field label="Buyurtma № (ixtiyoriy)">
-            <input className={inputCls} type="number" min="1" value={form.order} onChange={set('order')} />
-          </Field>
-        </div>
+
+        {isInvoice ? (
+          <div className="flex gap-3 rounded-xl bg-gold-400/10 px-4 py-3 text-sm text-fg-2 ring-1 ring-gold-400/25">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" />
+            <div>
+              Fayl kerak emas — invoice PDF tanlangan <b className="text-fg">buyurtma ma'lumotlaridan avtomatik yaratiladi</b>,
+              Hujjatlarga saqlanadi va yuklab beriladi.
+            </div>
+          </div>
+        ) : (
+          <>
+            <div>
+              <span className="mb-1.5 block text-sm font-medium text-fg-2">Fayl</span>
+              <label
+                onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
+                onDragLeave={() => setDrag(false)}
+                onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files[0]) }}
+                className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 py-4 transition ${
+                  drag ? 'border-gold-400 bg-gold-400/10' : 'border-line-strong bg-surface-2 hover:border-gold-500'
+                }`}
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-gold-500">
+                  {file ? <FileCheck2 className="h-5 w-5" /> : <UploadCloud className="h-5 w-5" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-fg">
+                    {file ? file.name : 'Faylni tanlang yoki shu yerga tashlang'}
+                  </span>
+                  <span className="block text-xs text-muted">
+                    {file ? fileSize(file.size) : 'PDF, JPG/PNG, Word, Excel, CSV yoki TXT · 10 MB gacha'}
+                  </span>
+                </span>
+                <input type="file" className="sr-only" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.csv,.txt" onChange={(e) => pick(e.target.files[0])} />
+              </label>
+            </div>
+            <Field label="Nomi">
+              <input className={inputCls} value={form.title} onChange={set('title')} placeholder={file?.name ?? 'Masalan: Oldi-sotdi shartnomasi'} />
+            </Field>
+          </>
+        )}
+
         {isTop && (
           <Field label="Filial">
-            <select className={inputCls} required value={form.branch} onChange={set('branch')}>
-              <option value="">Tanlang...</option>
+            <select className={inputCls} required={!isInvoice} value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value, order: '' })}>
+              <option value="">{isInvoice ? 'Barcha filiallar' : 'Tanlang...'}</option>
               {branches?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </Field>
         )}
+
+        <Field label={isInvoice ? 'Buyurtma' : "Buyurtmaga bog'lash (ixtiyoriy)"}>
+          <select className={inputCls} required={isInvoice} value={form.order} onChange={set('order')}>
+            <option value="">{isInvoice ? 'Buyurtmani tanlang...' : "— Bog'lanmagan —"}</option>
+            {orderOptions.map((o) => (
+              <option key={o.id} value={o.id}>
+                #{o.id} — {o.customer_name}
+                {o.items?.[0]?.inventory_name ? ` · ${o.items[0].inventory_name}` : ''}
+              </option>
+            ))}
+          </select>
+        </Field>
+
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="ghost" onClick={onClose}>Bekor qilish</Button>
-          <Button disabled={busy || !file}>{busy ? 'Yuklanmoqda...' : 'Yuklash'}</Button>
+          <Button disabled={busy || !ready}>
+            {busy ? (isInvoice ? 'Yaratilmoqda...' : 'Yuklanmoqda...') : isInvoice ? 'Invoice yaratish' : 'Yuklash'}
+          </Button>
         </div>
       </form>
     </Modal>
@@ -156,7 +234,7 @@ export default function Documents() {
         </Card>
       )}
 
-      {uploading && <UploadModal isTop={isTop} onClose={() => setUploading(false)} onSaved={() => { setUploading(false); reload() }} />}
+      {uploading && <UploadModal isTop={isTop} role={user?.role} onClose={() => setUploading(false)} onSaved={() => { setUploading(false); reload() }} />}
     </>
   )
 }
