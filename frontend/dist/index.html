@@ -8,8 +8,16 @@
     <link rel="apple-touch-icon" href="/brand/logo.png" />
     <meta name="theme-color" content="#0b0b0b" />
     <title>Lamborghini ERP</title>
-    <script type="module" crossorigin src="/assets/index-BI8Bx5lG.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CgxzY9-u.css">
+    <!-- Mavzuni sahifa chizilishidan OLDIN qo'llash (oq "miltillash" bo'lmasligi uchun). Standart: qorong'i. -->
+    <script>
+      try {
+        if (localStorage.getItem('lambo-theme') !== 'light') document.documentElement.classList.add('dark')
+      } catch (e) {
+        document.documentElement.classList.add('dark')
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/index-nKpw8N9-.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Di43XzRf.css">
   </head>
   <body>
     <div id="root"></div>

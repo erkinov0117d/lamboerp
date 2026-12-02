@@ -11,7 +11,7 @@ const RATING = {
   good: { label: 'Yaxshi', cls: 'bg-sky-50 text-sky-800 ring-sky-300', bar: 'bg-sky-500' },
   fair: { label: 'Qoniqarli', cls: 'bg-amber-50 text-amber-800 ring-amber-300', bar: 'bg-amber-500' },
   low: { label: 'Past', cls: 'bg-red-50 text-red-800 ring-red-300', bar: 'bg-red-500' },
-  none: { label: 'Reja yo\'q', cls: 'bg-stone-100 text-stone-600 ring-stone-300', bar: 'bg-stone-400' },
+  none: { label: 'Reja yo\'q', cls: 'bg-surface-3 text-soft ring-line-strong', bar: 'bg-faint' },
 }
 
 const pct = (v) => (v === null || v === undefined ? '—' : `${Math.round(Number(v) * 100)}%`)
@@ -33,14 +33,14 @@ function MetricBar({ metric, compact = false }) {
   return (
     <div>
       <div className={`flex items-baseline justify-between gap-2 ${compact ? 'text-xs' : 'text-sm'}`}>
-        <span className="text-stone-600">{metric.label}{!compact && Number(metric.weight) < 1 && <span className="text-stone-400"> · vazni {pct(metric.weight)}</span>}</span>
+        <span className="text-soft">{metric.label}{!compact && Number(metric.weight) < 1 && <span className="text-faint"> · vazni {pct(metric.weight)}</span>}</span>
         <span className="tabular whitespace-nowrap">
           <b>{fmt(metric.actual, metric.unit)}</b>
-          <span className="text-stone-500"> / {fmt(metric.target, metric.unit)}</span>
+          <span className="text-muted"> / {fmt(metric.target, metric.unit)}</span>
         </span>
       </div>
       <div className="mt-1 flex items-center gap-2">
-        <div className={`flex-1 overflow-hidden rounded-full bg-stone-200 ${compact ? 'h-1.5' : 'h-2.5'}`}>
+        <div className={`flex-1 overflow-hidden rounded-full bg-surface-3 ${compact ? 'h-1.5' : 'h-2.5'}`}>
           <div className={`h-full rounded-full ${RATING[ratingOf(metric.ratio)].bar}`} style={{ width: `${Math.min(ratio, 1) * 100}%` }} />
         </div>
         <span className="tabular w-11 text-right text-xs font-semibold">{pct(metric.ratio)}</span>
@@ -78,9 +78,9 @@ function TargetModal({ row, period, onClose, onSaved }) {
     <Modal open title="KPI rejasini o'zgartirish" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <ErrorBox message={error} />
-        <div className="rounded-lg bg-stone-50 px-4 py-3 text-sm">
+        <div className="rounded-lg bg-surface-2 px-4 py-3 text-sm">
           <div className="font-semibold">{row.full_name}</div>
-          <div className="text-stone-500">{ROLE_LABELS[row.role]} · {row.branch_name}</div>
+          <div className="text-muted">{ROLE_LABELS[row.role]} · {row.branch_name}</div>
         </div>
         {isWarehouse ? (
           <Field label="Yetarli qoldiqdagi qismlar ulushi (%)" hint="Qoldig'i 5 donadan ko'p bo'lgan ehtiyot qismlar foizi">
@@ -110,10 +110,10 @@ function TargetModal({ row, period, onClose, onSaved }) {
 
 function PeriodSwitch({ periods, value, onChange }) {
   return (
-    <div className="inline-flex rounded-lg bg-stone-200/60 p-1">
+    <div className="inline-flex rounded-lg bg-surface-3 p-1">
       {Object.entries(periods ?? {}).map(([key, label]) => (
         <button key={key} onClick={() => onChange(key)}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium ${value === key ? 'bg-white shadow-sm' : 'text-stone-600 hover:text-ink-900'}`}>
+          className={`rounded-md px-3 py-1.5 text-sm font-medium ${value === key ? 'bg-surface text-fg shadow-sm ring-1 ring-line' : 'text-soft hover:text-fg'}`}>
           {label}
         </button>
       ))}
@@ -128,7 +128,7 @@ function MyKpi({ row, periodLabel }) {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="text-sm text-stone-500">Rejaning bajarilishi · {periodLabel}</div>
+        <div className="text-sm text-muted">Rejaning bajarilishi · {periodLabel}</div>
         <div className="my-3 text-6xl font-black tracking-tight">{pct(row.score)}</div>
         <Badge meta={meta} />
       </Card>
@@ -137,12 +137,12 @@ function MyKpi({ row, periodLabel }) {
         <div className="space-y-5">
           {row.metrics.map((m) => <MetricBar key={m.key} metric={m} />)}
         </div>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-4">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
           <div>
-            <div className="text-sm text-stone-500">Hisoblangan bonus</div>
+            <div className="text-sm text-muted">Hisoblangan bonus</div>
             <div className="text-2xl font-bold">{money(row.bonus)}</div>
           </div>
-          <p className="max-w-md text-xs text-stone-500">
+          <p className="max-w-md text-xs text-muted">
             Bonus = maosh × {row.months} oy × {row.bonus_rate}% × bajarilish foizi. Bajarilish 70% dan past bo'lsa bonus hisoblanmaydi.
           </p>
         </div>
@@ -193,7 +193,7 @@ export default function Kpi() {
             ['Bonus fondi', money(totals.bonus)],
           ].map(([label, value]) => (
             <Card key={label}>
-              <div className="text-sm text-stone-500">{label}</div>
+              <div className="text-sm text-muted">{label}</div>
               <div className="mt-2 text-2xl font-bold">{value}</div>
             </Card>
           ))}
@@ -215,7 +215,7 @@ export default function Kpi() {
       {loading && !data ? <Spinner /> : !data?.results.length ? <Empty>Xodim topilmadi</Empty> : (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+            <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-4 py-3">#</th>
                 <th className="px-4 py-3">Xodim</th>
@@ -225,13 +225,13 @@ export default function Kpi() {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-line">
               {data.results.map((r, i) => (
                 <tr key={r.user_id}>
-                  <td className="px-4 py-3 text-stone-400">{i + 1}</td>
+                  <td className="px-4 py-3 text-faint">{i + 1}</td>
                   <td className="px-4 py-3">
                     <div className="font-medium">{r.full_name}</div>
-                    <div className="text-xs text-stone-500">{ROLE_LABELS[r.role]} · {r.branch_name}</div>
+                    <div className="text-xs text-muted">{ROLE_LABELS[r.role]} · {r.branch_name}</div>
                   </td>
                   <td className="space-y-2 px-4 py-3">
                     {r.metrics.map((m) => <MetricBar key={m.key} metric={m} compact />)}

@@ -8,7 +8,7 @@ export const date = (v) =>
   v ? new Date(v).toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
 
 export const ORDER_STATUS = {
-  pending: { label: 'Kutilmoqda', cls: 'bg-stone-100 text-stone-700 ring-stone-300' },
+  pending: { label: 'Kutilmoqda', cls: 'bg-surface-3 text-fg-2 ring-line-strong' },
   in_progress: { label: 'Jarayonda', cls: 'bg-sky-50 text-sky-800 ring-sky-300' },
   completed: { label: 'Bajarildi', cls: 'bg-emerald-50 text-emerald-800 ring-emerald-300' },
   cancelled: { label: 'Bekor qilindi', cls: 'bg-red-50 text-red-800 ring-red-300' },
@@ -17,6 +17,6 @@ export const ORDER_STATUS = {
 export const INVENTORY_STATUS = {
   available: { label: 'Mavjud', cls: 'bg-emerald-50 text-emerald-800 ring-emerald-300' },
   reserved: { label: 'Band qilingan', cls: 'bg-amber-50 text-amber-800 ring-amber-300' },
-  sold: { label: 'Sotilgan', cls: 'bg-stone-100 text-stone-600 ring-stone-300' },
+  sold: { label: 'Sotilgan', cls: 'bg-surface-3 text-soft ring-line-strong' },
   out_of_stock: { label: 'Tugagan', cls: 'bg-red-50 text-red-800 ring-red-300' },
 }

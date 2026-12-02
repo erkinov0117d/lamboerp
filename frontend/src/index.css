@@ -1,29 +1,179 @@
 @import "tailwindcss";
 
+/* Qorong'i rejim: <html class="dark"> (standart). Yorug' rejim — klassiz. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Brend */
+  --color-gold-200: #ffe9a8;
   --color-gold-300: #ffd75e;
   --color-gold-400: #ffc824;
   --color-gold-500: #e6ac00;
   --color-gold-600: #b88a00;
+  --color-ink-950: #050505;
   --color-ink-900: #0b0b0b;
   --color-ink-800: #161615;
   --color-ink-700: #23231f;
+  --color-snow: #ffffff;
 
   /* Grafiklar uchun (dataviz reference palette) */
   --color-series-1: #2a78d6;
   --color-series-2: #eb6834;
-  --color-chart-grid: #e1e0d9;
-  --color-chart-muted: #898781;
+
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
 }
 
+/* Ma'noli tokenlar — mavzuga qarab qiymati o'zgaradi */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-muted: var(--chart-muted);
+}
+
+/* ---------- Yorug' rejim (Light) ---------- */
+:root {
+  --canvas: #f5f5f3;
+  --surface: #ffffff;
+  --surface-2: #fafaf9;
+  --surface-3: #f0efec;
+  --fg: #0b0b0b;
+  --fg-2: #3f3d39;
+  --soft: #57534e;
+  --muted: #6f6b66;
+  --faint: #a8a29e;
+  --line: rgb(11 11 11 / 0.08);
+  --line-strong: rgb(11 11 11 / 0.16);
+  --accent: #b88a00;
+  --accent-fg: #0b0b0b;
+  --chart-grid: #e1e0d9;
+  --chart-muted: #898781;
+  --glass: rgb(255 255 255 / 0.72);
+  color-scheme: light;
+}
+
+/* ---------- Qorong'i rejim (Dark luxury) ---------- */
+.dark {
+  --canvas: #070707;
+  --surface: #121211;
+  --surface-2: #181817;
+  --surface-3: #22211f;
+  --fg: #f4f2ec;
+  --fg-2: #d9d5cc;
+  --soft: #b5b0a6;
+  --muted: #8e897f;
+  --faint: #625e57;
+  --line: rgb(255 255 255 / 0.07);
+  --line-strong: rgb(255 255 255 / 0.14);
+  --accent: #ffc824;
+  --accent-fg: #0b0b0b;
+  --chart-grid: #2a2925;
+  --chart-muted: #8e897f;
+  --glass: rgb(18 18 17 / 0.72);
+  color-scheme: dark;
+
+  /* Holat ranglari qorong'i fonga moslashtiriladi (badge, ogohlantirishlar) */
+  --color-red-50: rgb(239 68 68 / 0.12);
+  --color-red-200: rgb(239 68 68 / 0.3);
+  --color-red-300: rgb(239 68 68 / 0.35);
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-amber-50: rgb(245 158 11 / 0.12);
+  --color-amber-200: rgb(245 158 11 / 0.3);
+  --color-amber-300: rgb(245 158 11 / 0.35);
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-emerald-50: rgb(16 185 129 / 0.12);
+  --color-emerald-300: rgb(16 185 129 / 0.35);
+  --color-emerald-800: #6ee7b7;
+  --color-sky-50: rgb(14 165 233 / 0.12);
+  --color-sky-300: rgb(14 165 233 / 0.35);
+  --color-sky-800: #7dd3fc;
+}
+
+html {
+  background: var(--canvas);
+}
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #f5f5f3;
-  color: #0b0b0b;
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+/* Qorong'i rejimda nozik oltin nur (showroom effekti) */
+.dark body {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(255 200 36 / 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(255 200 36 / 0.04), transparent 60%),
+    var(--canvas);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(255 200 36 / 0.35);
+}
+
+/* Klaviatura bilan boshqarish uchun aniq fokus halqasi */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Shisha (glass) sirt */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Ingichka scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* Mavzu almashganda yumshoq o'tish */
+.theme-transition,
+.theme-transition * {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease !important;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-2) 50%, var(--surface-3) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
 }
 
 /* ---- Login sahifasi animatsiyalari ---- */
@@ -69,6 +219,12 @@ body {
   0%, 60% { left: -50%; }
   100% { left: 150%; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .login-streak, .login-shine, .login-rise { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

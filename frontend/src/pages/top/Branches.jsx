@@ -50,9 +50,9 @@ export default function Branches() {
           {data?.map((b) => (
             <Card key={b.id}>
               <div className="text-lg font-semibold">{b.name}</div>
-              <div className="mt-1 text-sm text-stone-600">📍 {b.location}</div>
-              <div className="text-sm text-stone-600">📞 {b.phone}</div>
-              <div className="mt-3 flex items-center justify-between text-xs text-stone-500">
+              <div className="mt-1 text-sm text-soft">📍 {b.location}</div>
+              <div className="text-sm text-soft">📞 {b.phone}</div>
+              <div className="mt-3 flex items-center justify-between text-xs text-muted">
                 <span>{b.staff_count} xodim · {date(b.created_at)}</span>
                 <span className="flex gap-2">
                   <Button variant="ghost" className="px-2.5 py-1 text-xs" onClick={() => open(b)}>Tahrirlash</Button>

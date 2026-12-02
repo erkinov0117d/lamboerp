@@ -36,7 +36,7 @@ function PartsEditor({ rows, setRows, parts, reservedByOrder = {} }) {
           <input className={`${inputBase} w-20`} type="number" min="1" required
             max={r.inventory_item ? available(r.inventory_item) : undefined}
             value={r.quantity} onChange={(e) => update(idx, { quantity: e.target.value })} aria-label="Miqdor" />
-          <button type="button" className="rounded p-2 text-stone-400 hover:text-red-600" aria-label="O'chirish"
+          <button type="button" className="rounded p-2 text-faint hover:text-red-600" aria-label="O'chirish"
             onClick={() => setRows(rows.filter((_, i) => i !== idx))}>✕</button>
         </div>
       ))}
@@ -89,10 +89,10 @@ function RepairModal({ order, parts, onClose, onSaved }) {
           </div>
         )}
         <div>
-          <div className="mb-2 text-sm font-medium text-stone-700">Ishlatilgan ehtiyot qismlar</div>
+          <div className="mb-2 text-sm font-medium text-fg-2">Ishlatilgan ehtiyot qismlar</div>
           <PartsEditor rows={rows} setRows={setRows} parts={parts} reservedByOrder={reserved} />
         </div>
-        <div className="flex justify-end gap-2 border-t border-stone-100 pt-4">
+        <div className="flex justify-end gap-2 border-t border-line pt-4">
           <Button type="button" variant="ghost" onClick={onClose}>Bekor qilish</Button>
           <Button disabled={busy}>{busy ? 'Saqlanmoqda...' : 'Saqlash'}</Button>
         </div>
@@ -110,27 +110,27 @@ function RepairCard({ order, onStatus, onEditParts }) {
   const action = NEXT_ACTION[order.status]
   const editable = order.status === 'pending' || order.status === 'in_progress'
   return (
-    <article className="flex flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+    <article className="flex flex-col rounded-xl bg-surface p-4 shadow-sm ring-1 ring-line">
       <header className="flex items-start justify-between gap-2">
         <div>
-          <div className="text-xs text-stone-400">Karta #{order.id} · {date(order.created_at)}</div>
+          <div className="text-xs text-faint">Karta #{order.id} · {date(order.created_at)}</div>
           <h3 className="font-semibold">{order.customer_name}</h3>
-          <div className="text-xs text-stone-500">{order.customer_phone}</div>
+          <div className="text-xs text-muted">{order.customer_phone}</div>
         </div>
         <Badge meta={ORDER_STATUS[order.status]} />
       </header>
-      <ul className="mt-3 flex-1 space-y-1 border-t border-stone-100 pt-3 text-sm">
+      <ul className="mt-3 flex-1 space-y-1 border-t border-line pt-3 text-sm">
         {order.items.map((i) => (
           <li key={i.id} className="flex justify-between gap-2">
-            <span className="truncate">🔩 {i.inventory_name} <span className="text-stone-500">× {i.quantity}</span></span>
-            <span className="tabular text-stone-600">{money(i.subtotal)}</span>
+            <span className="truncate">🔩 {i.inventory_name} <span className="text-muted">× {i.quantity}</span></span>
+            <span className="tabular text-soft">{money(i.subtotal)}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-3">
+      <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
         <span className="tabular font-bold">{money(order.total_price)}</span>
         <span className="flex items-center gap-2">
-          {order.assigned_to_name && <span className="text-xs text-stone-500">👤 {order.assigned_to_name}</span>}
+          {order.assigned_to_name && <span className="text-xs text-muted">👤 {order.assigned_to_name}</span>}
           <InvoiceButton order={order} />
         </span>
       </div>
@@ -179,11 +179,11 @@ export default function ServiceBoard() {
       <PageHeader title="Ta'mirlash kartochkalari" subtitle="Texnik xizmat buyurtmalari va ishlatilgan ehtiyot qismlar"
         actions={<Button variant="gold" onClick={() => setModal('new')}>+ Yangi kartochka</Button>} />
 
-      <div className="mb-5 inline-flex rounded-lg bg-stone-200/60 p-1">
+      <div className="mb-5 inline-flex rounded-lg bg-surface-3 p-1">
         {TABS.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`rounded-md px-4 py-1.5 text-sm font-medium ${tab === t.key ? 'bg-white shadow-sm' : 'text-stone-600 hover:text-ink-900'}`}>
-            {t.label} <span className="ml-1 text-xs text-stone-500">{data?.filter(t.match).length ?? 0}</span>
+            className={`rounded-md px-4 py-1.5 text-sm font-medium ${tab === t.key ? 'bg-surface text-fg shadow-sm ring-1 ring-line' : 'text-soft hover:text-fg'}`}>
+            {t.label} <span className="ml-1 text-xs text-muted">{data?.filter(t.match).length ?? 0}</span>
           </button>
         ))}
       </div>

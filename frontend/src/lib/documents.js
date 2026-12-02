@@ -4,7 +4,7 @@ export const DOCUMENT_KINDS = {
   invoice: { label: 'Invoice', cls: 'bg-amber-50 text-amber-800 ring-amber-300' },
   contract: { label: 'Shartnoma', cls: 'bg-sky-50 text-sky-800 ring-sky-300' },
   report: { label: 'Hisobot', cls: 'bg-violet-50 text-violet-800 ring-violet-300' },
-  other: { label: 'Boshqa', cls: 'bg-stone-100 text-stone-700 ring-stone-300' },
+  other: { label: 'Boshqa', cls: 'bg-surface-3 text-fg-2 ring-line-strong' },
 }
 
 export function fileSize(bytes) {

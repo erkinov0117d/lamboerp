@@ -32,7 +32,7 @@ function StockMovement({ item, onClose, onSaved }) {
         <div className="grid grid-cols-2 gap-2">
           {[['in', '⬇ Kirim'], ['out', '⬆ Chiqim']].map(([k, label]) => (
             <button type="button" key={k} onClick={() => setKind(k)}
-              className={`rounded-lg py-2 text-sm font-semibold ring-1 ${kind === k ? 'bg-ink-900 text-gold-400 ring-ink-900' : 'ring-stone-300 hover:bg-stone-50'}`}>
+              className={`rounded-lg py-2 text-sm font-semibold ring-1 ${kind === k ? 'bg-gold-400 text-ink-900 ring-gold-400' : 'ring-line-strong hover:bg-surface-2'}`}>
               {label}
             </button>
           ))}
@@ -40,7 +40,7 @@ function StockMovement({ item, onClose, onSaved }) {
         <Field label="Miqdor (dona)">
           <input className={inputCls} type="number" min="1" required value={qty} onChange={(e) => setQty(e.target.value)} />
         </Field>
-        <div className="rounded-lg bg-stone-50 px-4 py-3 text-sm">
+        <div className="rounded-lg bg-surface-2 px-4 py-3 text-sm">
           Hozirgi qoldiq: <b>{item.stock_quantity}</b> → Yangi qoldiq: <b className={next < 0 ? 'text-red-700' : ''}>{next}</b>
         </div>
         <div className="flex justify-end gap-2">
@@ -94,8 +94,8 @@ export default function Inventory() {
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {lowStock.map((i) => (
-              <span key={i.id} className="rounded-full bg-white px-3 py-1 text-xs ring-1 ring-amber-200">
-                {i.name} {isTop && <span className="text-stone-500">· {i.branch_name}</span>} — <b>{i.stock_quantity === 0 ? 'tugagan' : `${i.stock_quantity} dona`}</b>
+              <span key={i.id} className="rounded-full bg-surface px-3 py-1 text-xs ring-1 ring-amber-200">
+                {i.name} {isTop && <span className="text-muted">· {i.branch_name}</span>} — <b>{i.stock_quantity === 0 ? 'tugagan' : `${i.stock_quantity} dona`}</b>
               </span>
             ))}
           </div>
@@ -125,7 +125,7 @@ export default function Inventory() {
       {loading && !data ? <Spinner /> : !data?.length ? <Empty>Mahsulot topilmadi</Empty> : (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+            <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-4 py-3">Nomi</th>
                 <th className="px-4 py-3">SKU / VIN</th>
@@ -136,12 +136,12 @@ export default function Inventory() {
                 {canWrite && <th className="px-4 py-3" />}
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-line">
               {data.map((i) => (
                 <tr key={i.id} className={i.is_low_stock ? 'bg-amber-50/40' : ''}>
                   <td className="px-4 py-3">
                     <div className="font-medium">{i.name}</div>
-                    <div className="text-xs text-stone-500">{i.item_type_display}</div>
+                    <div className="text-xs text-muted">{i.item_type_display}</div>
                   </td>
                   <td className="px-4 py-3 font-mono text-xs">{i.sku_or_vin}</td>
                   {isTop && <td className="px-4 py-3">{i.branch_name}</td>}

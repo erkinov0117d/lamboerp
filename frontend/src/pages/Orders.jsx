@@ -35,7 +35,7 @@ export default function Orders() {
       {loading && !data ? <Spinner /> : !data?.length ? <Empty>Buyurtma topilmadi</Empty> : (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+            <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-4 py-3">#</th>
                 <th className="px-4 py-3">Mijoz</th>
@@ -47,27 +47,27 @@ export default function Orders() {
                 <th className="px-4 py-3">Sana</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-line">
               {data.map((o) => (
                 <Fragment key={o.id}>
-                  <tr className="cursor-pointer hover:bg-stone-50" onClick={() => setExpanded(expanded === o.id ? null : o.id)}>
-                    <td className="px-4 py-3 text-stone-400">{o.id}</td>
-                    <td className="px-4 py-3"><div className="font-medium">{o.customer_name}</div><div className="text-xs text-stone-500">{o.customer_phone}</div></td>
+                  <tr className="cursor-pointer hover:bg-surface-2" onClick={() => setExpanded(expanded === o.id ? null : o.id)}>
+                    <td className="px-4 py-3 text-faint">{o.id}</td>
+                    <td className="px-4 py-3"><div className="font-medium">{o.customer_name}</div><div className="text-xs text-muted">{o.customer_phone}</div></td>
                     <td className="px-4 py-3">{o.order_type === 'car_sale' ? '🏎️' : '🔧'} {o.order_type_display}</td>
                     {isTop && <td className="px-4 py-3">{o.branch_name}</td>}
                     <td className="px-4 py-3">{o.assigned_to_name ?? '—'}</td>
                     <td className="tabular px-4 py-3 text-right font-semibold">{money(o.total_price)}</td>
                     <td className="px-4 py-3"><Badge meta={ORDER_STATUS[o.status]} /></td>
-                    <td className="px-4 py-3 text-stone-500">{date(o.created_at)}</td>
+                    <td className="px-4 py-3 text-muted">{date(o.created_at)}</td>
                   </tr>
                   {expanded === o.id && (
-                    <tr className="bg-stone-50/60">
+                    <tr className="bg-surface-2">
                       <td />
                       <td colSpan={isTop ? 7 : 6} className="px-4 py-3">
                         <ul className="space-y-1">
                           {o.items.map((i) => (
                             <li key={i.id} className="flex gap-4">
-                              <span className="flex-1">{i.inventory_name} <span className="font-mono text-xs text-stone-500">{i.sku_or_vin}</span></span>
+                              <span className="flex-1">{i.inventory_name} <span className="font-mono text-xs text-muted">{i.sku_or_vin}</span></span>
                               <span className="tabular">{i.quantity} × {money(i.unit_price)}</span>
                               <span className="tabular w-28 text-right font-medium">{money(i.subtotal)}</span>
                             </li>

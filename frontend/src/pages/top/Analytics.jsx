@@ -30,9 +30,9 @@ function fillMonths(rows) {
 function StatTile({ label, value, hint }) {
   return (
     <Card>
-      <div className="text-sm text-stone-500">{label}</div>
+      <div className="text-sm text-muted">{label}</div>
       <div className="mt-2 text-2xl font-bold">{value}</div>
-      {hint && <div className="mt-1 text-xs text-stone-500">{hint}</div>}
+      {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
     </Card>
   )
 }
@@ -41,11 +41,11 @@ function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null
   const p = payload[0]
   return (
-    <div className="rounded-lg bg-white px-3 py-2 text-sm shadow-lg ring-1 ring-black/10">
+    <div className="rounded-lg bg-surface px-3 py-2 text-sm shadow-lg ring-1 ring-line-strong">
       <div className="mb-1 font-semibold">{label}</div>
       <div className="flex items-center gap-2">
         <span className="h-2.5 w-2.5 rounded-sm" style={{ background: p.color }} />
-        <span className="text-stone-600">{p.name}</span>
+        <span className="text-soft">{p.name}</span>
         <span className="tabular ml-auto pl-4 font-medium">{money(p.value)}</span>
       </div>
     </div>
@@ -56,16 +56,16 @@ function ChartTooltip({ active, payload, label }) {
 function SeriesBarChart({ data, xKey, series, height = 200 }) {
   return (
     <div>
-      <div className="mb-1 flex items-center gap-2 text-sm font-medium text-stone-700">
+      <div className="mb-1 flex items-center gap-2 text-sm font-medium text-fg-2">
         <span className="h-2.5 w-2.5 rounded-sm" style={{ background: series.color }} />
         {series.label}
       </div>
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap="25%">
           <CartesianGrid vertical={false} stroke="var(--color-chart-grid)" />
-          <XAxis dataKey={xKey} tick={AXIS} tickLine={false} axisLine={{ stroke: '#c3c2b7' }} interval="preserveStartEnd" />
+          <XAxis dataKey={xKey} tick={AXIS} tickLine={false} axisLine={{ stroke: 'var(--color-line-strong)' }} interval="preserveStartEnd" />
           <YAxis tick={AXIS} tickLine={false} axisLine={false} tickFormatter={moneyCompact} width={56} />
-          <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(11,11,11,0.04)' }} />
+          <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--color-line)' }} />
           <Bar dataKey={series.key} name={series.label} fill={series.color} radius={[4, 4, 0, 0]} maxBarSize={48} />
         </BarChart>
       </ResponsiveContainer>
@@ -113,14 +113,14 @@ export default function Analytics() {
           <div className="grid gap-6 xl:grid-cols-2">
             <Card>
               <h2 className="font-semibold">Filiallar bo'yicha daromad</h2>
-              <p className="mb-4 text-xs text-stone-500">Bajarilgan buyurtmalar, USD</p>
+              <p className="mb-4 text-xs text-muted">Bajarilgan buyurtmalar, USD</p>
               <div className="grid gap-6 sm:grid-cols-2">
                 {SERIES.map((s) => <SeriesBarChart key={s.key} data={byBranch} xKey="name" series={s} height={240} />)}
               </div>
             </Card>
             <Card>
               <h2 className="font-semibold">Oylik daromad</h2>
-              <p className="mb-4 text-xs text-stone-500">So'nggi 12 oy, USD</p>
+              <p className="mb-4 text-xs text-muted">So'nggi 12 oy, USD</p>
               <div className="space-y-4">
                 {SERIES.map((s) => <SeriesBarChart key={s.key} data={monthly} xKey="month" series={s} height={110} />)}
               </div>
@@ -130,7 +130,7 @@ export default function Analytics() {
           <Card className="overflow-x-auto p-0">
             <h2 className="px-5 pt-5 font-semibold">Filiallar jadvali</h2>
             <table className="mt-3 w-full text-sm">
-              <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+              <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
                   <th className="px-5 py-2">Filial</th>
                   <th className="px-5 py-2 text-right">Daromad</th>
@@ -143,7 +143,7 @@ export default function Analytics() {
                   <th className="px-5 py-2 text-right">Oylik fond</th>
                 </tr>
               </thead>
-              <tbody className="tabular divide-y divide-stone-100">
+              <tbody className="tabular divide-y divide-line">
                 {data.by_branch.map((b) => (
                   <tr key={b.branch_id}>
                     <td className="px-5 py-2.5 font-medium">{b.branch_name}</td>
@@ -176,10 +176,10 @@ export default function Analytics() {
             <Card>
               <h2 className="mb-3 font-semibold">Servis</h2>
               <div className="mb-3 flex gap-6 text-sm">
-                <div><div className="text-2xl font-bold">{data.service.active}</div><div className="text-stone-500">faol</div></div>
-                <div><div className="text-2xl font-bold">{data.service.completed}</div><div className="text-stone-500">bajarilgan</div></div>
+                <div><div className="text-2xl font-bold">{data.service.active}</div><div className="text-muted">faol</div></div>
+                <div><div className="text-2xl font-bold">{data.service.completed}</div><div className="text-muted">bajarilgan</div></div>
               </div>
-              <div className="text-xs font-medium uppercase tracking-wide text-stone-500">Ko'p ishlatilgan qismlar</div>
+              <div className="text-xs font-medium uppercase tracking-wide text-muted">Ko'p ishlatilgan qismlar</div>
               <ul className="mt-2 space-y-1 text-sm">
                 {data.service.top_parts_used.map((p) => (
                   <li key={p.name} className="flex justify-between"><span className="truncate pr-2">{p.name}</span><span className="tabular font-medium">{p.used}</span></li>
@@ -189,12 +189,12 @@ export default function Analytics() {
             <Card>
               <h2 className="mb-3 flex items-center gap-2 font-semibold">
                 <span aria-hidden>⚠️</span> Kam qolgan detallar
-                <span className="ml-auto text-sm font-normal text-stone-500">{data.inventory.low_stock.length} ta</span>
+                <span className="ml-auto text-sm font-normal text-muted">{data.inventory.low_stock.length} ta</span>
               </h2>
               <ul className="max-h-56 space-y-1.5 overflow-y-auto text-sm">
                 {data.inventory.low_stock.map((i) => (
                   <li key={i.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate">{i.name}<span className="block text-xs text-stone-500">{i.branch_name}</span></span>
+                    <span className="truncate">{i.name}<span className="block text-xs text-muted">{i.branch_name}</span></span>
                     <Badge meta={{ cls: i.stock_quantity === 0 ? 'bg-red-50 text-red-800 ring-red-300' : 'bg-amber-50 text-amber-800 ring-amber-300' }}>
                       {i.stock_quantity === 0 ? 'Tugagan' : `${i.stock_quantity} dona`}
                     </Badge>

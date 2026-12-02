@@ -30,14 +30,14 @@ export default function CarCatalog() {
       {loading && !data ? <Spinner /> : !data?.length ? <Empty>Avtomobil topilmadi</Empty> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {data.map((car) => (
-            <article key={car.id} className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-black/5">
+            <article key={car.id} className="overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-line">
               <div className="flex h-32 items-center justify-center bg-gradient-to-br from-ink-900 to-ink-700 text-5xl">🏎️</div>
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold leading-tight">{car.name}</h3>
                   <Badge meta={INVENTORY_STATUS[car.status]} />
                 </div>
-                <div className="mt-1 font-mono text-xs text-stone-500">VIN: {car.sku_or_vin}</div>
+                <div className="mt-1 font-mono text-xs text-muted">VIN: {car.sku_or_vin}</div>
                 <div className="mt-3 flex items-center justify-between">
                   <span className="tabular text-lg font-bold">{money(car.price)}</span>
                   <div className="flex gap-1.5">

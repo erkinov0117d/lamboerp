@@ -116,7 +116,7 @@ export default function Documents() {
       ) : (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+            <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-4 py-3">Hujjat</th>
                 <th className="px-4 py-3">Turi</th>
@@ -128,19 +128,19 @@ export default function Documents() {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-line">
               {data.map((d) => (
                 <tr key={d.id}>
                   <td className="px-4 py-3">
                     <div className="font-medium">{d.title}</div>
-                    <div className="font-mono text-xs text-stone-500">{d.filename}</div>
+                    <div className="font-mono text-xs text-muted">{d.filename}</div>
                   </td>
                   <td className="px-4 py-3"><Badge meta={DOCUMENT_KINDS[d.kind]} /></td>
                   {isTop && <td className="px-4 py-3">{d.branch_name}</td>}
                   <td className="px-4 py-3">{d.order ? `#${d.order}` : '—'}</td>
                   <td className="px-4 py-3">{d.uploaded_by_name ?? '—'}</td>
                   <td className="tabular px-4 py-3 text-right">{fileSize(d.size)}</td>
-                  <td className="px-4 py-3 text-stone-500">{date(d.created_at)}</td>
+                  <td className="px-4 py-3 text-muted">{date(d.created_at)}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     <div className="flex justify-end gap-1.5">
                       <Button variant="ghost" className="px-2.5 py-1 text-xs" onClick={() => download(d)}>⬇ Yuklab olish</Button>

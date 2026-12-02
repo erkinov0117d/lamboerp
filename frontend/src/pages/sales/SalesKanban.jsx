@@ -23,28 +23,28 @@ function OrderCard({ order, onMove }) {
     <div
       draggable={!locked}
       onDragStart={(e) => e.dataTransfer.setData('text/plain', String(order.id))}
-      className={`rounded-lg bg-white p-3 shadow-sm ring-1 ring-black/5 ${locked ? 'opacity-70' : 'cursor-grab active:cursor-grabbing'}`}
+      className={`rounded-lg bg-surface p-3 shadow-sm ring-1 ring-line ${locked ? 'opacity-70' : 'cursor-grab active:cursor-grabbing'}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="font-semibold">{order.customer_name}</div>
-        <span className="text-xs text-stone-400">#{order.id}</span>
+        <span className="text-xs text-faint">#{order.id}</span>
       </div>
-      <div className="text-xs text-stone-500">{order.customer_phone}</div>
+      <div className="text-xs text-muted">{order.customer_phone}</div>
       <div className="mt-2 space-y-0.5 text-sm">
         {order.items.map((i) => <div key={i.id} className="truncate">🏎️ {i.inventory_name}</div>)}
       </div>
       <div className="mt-2 flex items-center justify-between text-xs">
         <span className="tabular text-sm font-bold">{money(order.total_price)}</span>
-        <span className="text-stone-500">{date(order.created_at)}</span>
+        <span className="text-muted">{date(order.created_at)}</span>
       </div>
-      <div className="mt-1 flex items-center justify-between gap-2 text-xs text-stone-500">
+      <div className="mt-1 flex items-center justify-between gap-2 text-xs text-muted">
         <span>{order.assigned_to_name && <>👤 {order.assigned_to_name}</>}</span>
         <InvoiceButton order={order} />
       </div>
       {!locked && (
-        <div className="mt-2 flex gap-1 border-t border-stone-100 pt-2">
-          {prev && <button className="rounded px-2 py-0.5 text-xs text-stone-600 hover:bg-stone-100" onClick={() => onMove(order, prev)}>← {ORDER_STATUS[prev].label}</button>}
-          {next && <button className="ml-auto rounded px-2 py-0.5 text-xs font-medium text-ink-900 hover:bg-gold-300/40" onClick={() => onMove(order, next)}>{ORDER_STATUS[next].label} →</button>}
+        <div className="mt-2 flex gap-1 border-t border-line pt-2">
+          {prev && <button className="rounded px-2 py-0.5 text-xs text-soft hover:bg-surface-3" onClick={() => onMove(order, prev)}>← {ORDER_STATUS[prev].label}</button>}
+          {next && <button className="ml-auto rounded px-2 py-0.5 text-xs font-medium text-accent hover:bg-gold-400/15" onClick={() => onMove(order, next)}>{ORDER_STATUS[next].label} →</button>}
           {order.status !== 'completed' && (
             <button className="rounded px-2 py-0.5 text-xs text-red-600 hover:bg-red-50" onClick={() => onMove(order, 'cancelled')} title="Bekor qilish">✕</button>
           )}
@@ -96,13 +96,13 @@ export default function SalesKanban() {
                 onDragOver={(e) => { e.preventDefault(); setOver(status) }}
                 onDragLeave={() => setOver(null)}
                 onDrop={onDrop(status)}
-                className={`flex min-h-[60vh] flex-col rounded-xl border-t-4 bg-stone-200/50 p-3 transition ${ACCENT[status]} ${over === status ? 'ring-2 ring-gold-400' : ''}`}
+                className={`flex min-h-[60vh] flex-col rounded-xl border-t-4 bg-surface-2 ring-1 ring-line p-3 transition ${ACCENT[status]} ${over === status ? 'ring-2 ring-gold-400' : ''}`}
               >
                 <header className="mb-3 flex items-center justify-between px-1">
                   <h2 className="font-semibold">{ORDER_STATUS[status].label}</h2>
-                  <span className="rounded-full bg-white px-2 text-xs font-semibold">{orders.length}</span>
+                  <span className="rounded-full bg-surface px-2 text-xs font-semibold">{orders.length}</span>
                 </header>
-                <div className="tabular mb-3 px-1 text-xs text-stone-500">{money(total)}</div>
+                <div className="tabular mb-3 px-1 text-xs text-muted">{money(total)}</div>
                 <div className="flex-1 space-y-3">
                   {orders.map((o) => <OrderCard key={o.id} order={o} onMove={move} />)}
                 </div>

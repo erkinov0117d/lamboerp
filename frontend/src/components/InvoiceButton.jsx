@@ -21,7 +21,7 @@ export default function InvoiceButton({ order, className = '' }) {
 
   return (
     <button onClick={click} disabled={busy} title="Invoice PDF yaratish"
-      className={`rounded px-2 py-0.5 text-xs font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 disabled:opacity-50 ${className}`}>
+      className={`rounded px-2 py-0.5 text-xs font-medium text-fg-2 ring-1 ring-line-strong hover:bg-surface-2 disabled:opacity-50 ${className}`}>
       {busy ? '...' : '📄 Invoice'}
     </button>
   )

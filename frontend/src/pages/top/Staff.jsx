@@ -27,9 +27,9 @@ function SalaryModal({ user, onClose, onSaved }) {
     <Modal open title="Maoshni o'zgartirish" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <ErrorBox message={error} />
-        <div className="rounded-lg bg-stone-50 px-4 py-3 text-sm">
+        <div className="rounded-lg bg-surface-2 px-4 py-3 text-sm">
           <div className="font-semibold">{[user.first_name, user.last_name].filter(Boolean).join(' ') || user.username}</div>
-          <div className="text-stone-500">{ROLE_LABELS[user.role]} · {user.branch_name ?? 'Bosh ofis'}</div>
+          <div className="text-muted">{ROLE_LABELS[user.role]} · {user.branch_name ?? 'Bosh ofis'}</div>
         </div>
         <Field label="Oylik maosh (USD)" hint={`Yiliga: ${money(Number(salary || 0) * 12)}`}>
           <input className={inputCls} type="number" min="0" step="100" required autoFocus
@@ -67,7 +67,7 @@ export default function Staff() {
           ["O'rtacha maosh", money(list.length ? monthly / list.length : 0)],
         ].map(([label, value]) => (
           <Card key={label}>
-            <div className="text-sm text-stone-500">{label}</div>
+            <div className="text-sm text-muted">{label}</div>
             <div className="mt-2 text-2xl font-bold">{value}</div>
           </Card>
         ))}
@@ -89,7 +89,7 @@ export default function Staff() {
       {loading && !data ? <Spinner /> : !list.length ? <Empty>Xodim topilmadi</Empty> : (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+            <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-4 py-3">Xodim</th>
                 <th className="px-4 py-3">Rol</th>
@@ -99,24 +99,24 @@ export default function Staff() {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-line">
               {list.map((u) => (
                 <tr key={u.id}>
                   <td className="px-4 py-3">
                     <div className="font-medium">{[u.first_name, u.last_name].filter(Boolean).join(' ') || u.username}</div>
-                    <div className="text-xs text-stone-500">{u.username}</div>
+                    <div className="text-xs text-muted">{u.username}</div>
                   </td>
                   <td className="px-4 py-3">{ROLE_LABELS[u.role]}</td>
-                  <td className="px-4 py-3">{u.branch_name ?? <span className="text-stone-500">Bosh ofis</span>}</td>
+                  <td className="px-4 py-3">{u.branch_name ?? <span className="text-muted">Bosh ofis</span>}</td>
                   <td className="tabular px-4 py-3 text-right font-semibold">{money(u.salary)}</td>
-                  <td className="tabular px-4 py-3 text-right text-stone-600">{money(Number(u.salary) * 12)}</td>
+                  <td className="tabular px-4 py-3 text-right text-soft">{money(Number(u.salary) * 12)}</td>
                   <td className="px-4 py-3 text-right">
                     <Button variant="ghost" className="px-2.5 py-1 text-xs" onClick={() => setEditing(u)}>Maoshni o'zgartirish</Button>
                   </td>
                 </tr>
               ))}
             </tbody>
-            <tfoot className="tabular border-t-2 border-stone-200 bg-stone-50 font-semibold">
+            <tfoot className="tabular border-t-2 border-line bg-surface-2 font-semibold">
               <tr>
                 <td className="px-4 py-3" colSpan={3}>Jami ({list.length} xodim)</td>
                 <td className="px-4 py-3 text-right">{money(monthly)}</td>
